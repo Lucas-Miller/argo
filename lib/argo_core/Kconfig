@@ -1,0 +1,7 @@
+config ARGO_CORE
+    bool "Argo core library"
+    default y
+    help
+      Core math and algorithm library for autonomous navigation.
+      Provides matrix operations, Kalman filtering,
+      PID control, and navigation utilities.
