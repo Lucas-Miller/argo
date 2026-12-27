@@ -29,4 +29,6 @@ void matrix_set(Matrix *m, size_t row, size_t col, float value);
 
 bool matrix_transpose(const Matrix *m, Matrix *result);
 
+bool matrix_init_identity(Matrix *m, size_t size);
+
 #endif

@@ -356,3 +356,34 @@ ZTEST(matrix, test_transpose_allows_result_to_be_the_input)
 	zassert_true(succeeded, "transpose should succeed");
 	assert_matrix_equals(&m, 3, 2, expected);
 }
+
+ZTEST(matrix, test_init_identity_sets_ones_on_diagonal)
+{
+	Matrix m;
+
+	memset(&m, 0xFF, sizeof(m));
+
+	const float expected[] = {
+		1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+	};
+
+	bool succeeded = matrix_init_identity(&m, 3);
+
+	zassert_true(succeeded, "identity init should succeed");
+	assert_matrix_equals(&m, 3, 3, expected);
+}
+
+ZTEST(matrix, test_init_identity_rejects_invalid_size)
+{
+	Matrix m;
+
+	memset(&m, 0xFF, sizeof(m));
+
+	bool succeeded = matrix_init_identity(&m, 0);
+
+	zassert_false(succeeded, "identity init with size 0 should fail");
+
+	succeeded = matrix_init_identity(&m, MATRIX_MAX_DIM + 1);
+
+	zassert_false(succeeded, "identity init with size MATRIX_MAX_DIM + 1 should fail");
+}

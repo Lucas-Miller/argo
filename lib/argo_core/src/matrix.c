@@ -98,3 +98,18 @@ bool matrix_transpose(const Matrix *m, Matrix *result)
 
 	return true;
 }
+
+bool matrix_init_identity(Matrix *m, size_t size)
+{
+	bool init_successful = matrix_init(m, size, size);
+
+	if (!init_successful) {
+		return false;
+	}
+
+	for (size_t i = 0; i < size; ++i) {
+		matrix_set(m, i, i, 1.0f);
+	}
+
+	return true;
+}
