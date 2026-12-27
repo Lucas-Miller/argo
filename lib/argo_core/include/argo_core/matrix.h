@@ -23,4 +23,8 @@ bool matrix_add(const Matrix *a, const Matrix *b, Matrix *result);
 
 bool matrix_subtract(const Matrix *a, const Matrix *b, Matrix *result);
 
+float matrix_get(const Matrix *m, size_t row, size_t col);
+
+void matrix_set(Matrix *m, size_t row, size_t col, float value);
+
 #endif

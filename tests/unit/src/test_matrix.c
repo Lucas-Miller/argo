@@ -273,3 +273,37 @@ ZTEST(matrix, test_subtract_allows_result_to_be_an_input)
 
 	assert_matrix_equals(&m_two, 2, 3, expected);
 }
+
+ZTEST(matrix, test_get_returns_element_at_row_and_col)
+{
+	Matrix m;
+
+	const float values[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+
+	fill_matrix(&m, 2, 3, values);
+
+	float value = matrix_get(&m, 1, 1);
+
+	zassert_equal(value, 5.0f, "(1, 1) should be 5");
+
+	value = matrix_get(&m, 0, 2);
+
+	zassert_equal(value, 3.0f, "(0, 2) should be 3");
+
+	value = matrix_get(&m, 1, 0);
+
+	zassert_equal(value, 4.0f, "(1, 0) should be 4");
+}
+
+ZTEST(matrix, test_set_assigns_value_at_row_and_col)
+{
+	Matrix m;
+
+	matrix_init(&m, 2, 3);
+
+	matrix_set(&m, 1, 2, 7.0f);
+
+	const float expected[] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 7.0f};
+
+	assert_matrix_equals(&m, 2, 3, expected);
+}

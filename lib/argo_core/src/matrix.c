@@ -1,5 +1,6 @@
 #include <argo_core/matrix.h>
 #include <string.h>
+#include <assert.h>
 
 static bool is_valid_dimension(size_t dimension)
 {
@@ -57,4 +58,22 @@ bool matrix_subtract(const Matrix *a, const Matrix *b, Matrix *result)
 	}
 
 	return true;
+}
+
+static size_t element_index(const Matrix *m, size_t row, size_t col)
+{
+	assert(row < m->rows);
+	assert(col < m->cols);
+
+	return row * m->cols + col;
+}
+
+float matrix_get(const Matrix *m, size_t row, size_t col)
+{
+	return m->data[element_index(m, row, col)];
+}
+
+void matrix_set(Matrix *m, size_t row, size_t col, float value)
+{
+	m->data[element_index(m, row, col)] = value;
 }
