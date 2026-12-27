@@ -27,4 +27,6 @@ float matrix_get(const Matrix *m, size_t row, size_t col);
 
 void matrix_set(Matrix *m, size_t row, size_t col, float value);
 
+bool matrix_transpose(const Matrix *m, Matrix *result);
+
 #endif

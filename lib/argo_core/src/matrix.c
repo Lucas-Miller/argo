@@ -77,3 +77,24 @@ void matrix_set(Matrix *m, size_t row, size_t col, float value)
 {
 	m->data[element_index(m, row, col)] = value;
 }
+
+bool matrix_transpose(const Matrix *m, Matrix *result)
+{
+	Matrix local;
+	bool init_successful = matrix_init(&local, m->cols, m->rows);
+
+	if (!init_successful) {
+		return false;
+	}
+
+	for (size_t row = 0; row < m->rows; ++row) {
+		for (size_t col = 0; col < m->cols; ++col) {
+			float value = matrix_get(m, row, col);
+			matrix_set(&local, col, row, value);
+		}
+	}
+
+	*result = local;
+
+	return true;
+}

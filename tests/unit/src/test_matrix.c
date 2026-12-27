@@ -307,3 +307,52 @@ ZTEST(matrix, test_set_assigns_value_at_row_and_col)
 
 	assert_matrix_equals(&m, 2, 3, expected);
 }
+
+ZTEST(matrix, test_transpose_swaps_rows_and_cols)
+{
+
+	Matrix m;
+	Matrix m_result;
+
+	const float values[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	const float expected[] = {1.0f, 4.0f, 2.0f, 5.0f, 3.0f, 6.0f};
+
+	fill_matrix(&m, 2, 3, values);
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	bool succeeded = matrix_transpose(&m, &m_result);
+
+	zassert_true(succeeded, "transpose should succeed");
+	assert_matrix_equals(&m_result, 3, 2, expected);
+}
+
+ZTEST(matrix, test_transpose_twice_returns_original)
+{
+	Matrix m;
+	Matrix m_transposed;
+	Matrix m_result;
+
+	const float values[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+
+	fill_matrix(&m, 2, 3, values);
+
+	zassert_true(matrix_transpose(&m, &m_transposed), "first transpose should succeed");
+	zassert_true(matrix_transpose(&m_transposed, &m_result), "second transpose should succeed");
+
+	assert_matrix_equals(&m_result, 2, 3, values);
+}
+
+ZTEST(matrix, test_transpose_allows_result_to_be_the_input)
+{
+	Matrix m;
+
+	const float values[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	const float expected[] = {1.0f, 4.0f, 2.0f, 5.0f, 3.0f, 6.0f};
+
+	fill_matrix(&m, 2, 3, values);
+
+	bool succeeded = matrix_transpose(&m, &m);
+
+	zassert_true(succeeded, "transpose should succeed");
+	assert_matrix_equals(&m, 3, 2, expected);
+}
