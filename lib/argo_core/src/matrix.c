@@ -42,3 +42,19 @@ bool matrix_add(const Matrix *a, const Matrix *b, Matrix *result)
 
 	return true;
 }
+
+bool matrix_subtract(const Matrix *a, const Matrix *b, Matrix *result)
+{
+	if (!has_matching_dimension(a, b)) {
+		return false;
+	}
+
+	result->rows = a->rows;
+	result->cols = a->cols;
+
+	for (size_t i = 0; i < a->rows * a->cols; ++i) {
+		result->data[i] = a->data[i] - b->data[i];
+	}
+
+	return true;
+}

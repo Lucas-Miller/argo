@@ -194,3 +194,82 @@ ZTEST(matrix, test_add_allows_result_to_be_an_input)
 
 	assert_matrix_equals(&m_one, 2, 3, expected);
 }
+
+ZTEST(matrix, test_subtract_diffs_each_element)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	const float values_one[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	const float values_two[] = {10.0f, 20.0f, 30.0f, 40.0f, 50.0f, 60.0f};
+
+	fill_matrix(&m_one, 2, 3, values_one);
+	fill_matrix(&m_two, 2, 3, values_two);
+
+	bool succeeded = matrix_subtract(&m_one, &m_two, &m_result);
+
+	zassert_true(succeeded, "matrix_subtract failed.");
+
+	const float expected[] = {-9.0f, -18.0f, -27.0f, -36.0f, -45.0f, -54.0f};
+
+	assert_matrix_equals(&m_result, 2, 3, expected);
+}
+
+ZTEST(matrix, test_subtract_rejects_mismatched_rows)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	matrix_init(&m_one, 2, 2);
+	matrix_init(&m_two, 3, 2);
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	Matrix before = m_result;
+
+	bool succeeded = matrix_subtract(&m_one, &m_two, &m_result);
+
+	zassert_false(succeeded, "should reject mismatched rows.");
+	zassert_mem_equal(&m_result, &before, sizeof(before), "result should be untouched");
+}
+
+ZTEST(matrix, test_subtract_rejects_mismatched_cols)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	matrix_init(&m_one, 2, 2);
+	matrix_init(&m_two, 2, 3);
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	Matrix before = m_result;
+
+	bool succeeded = matrix_subtract(&m_one, &m_two, &m_result);
+
+	zassert_false(succeeded, "should reject mismatched cols.");
+	zassert_mem_equal(&m_result, &before, sizeof(before), "result should be untouched");
+}
+
+ZTEST(matrix, test_subtract_allows_result_to_be_an_input)
+{
+	Matrix m_one;
+	Matrix m_two;
+
+	const float values_one[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	const float values_two[] = {10.0f, 20.0f, 30.0f, 40.0f, 50.0f, 60.0f};
+
+	fill_matrix(&m_one, 2, 3, values_one);
+	fill_matrix(&m_two, 2, 3, values_two);
+
+	bool succeeded = matrix_subtract(&m_one, &m_two, &m_two);
+
+	zassert_true(succeeded, "matrix_subtract failed.");
+
+	const float expected[] = {-9.0f, -18.0f, -27.0f, -36.0f, -45.0f, -54.0f};
+
+	assert_matrix_equals(&m_two, 2, 3, expected);
+}

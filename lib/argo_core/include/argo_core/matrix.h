@@ -21,4 +21,6 @@ bool matrix_init(Matrix *m, size_t rows, size_t cols);
 /* Returns false and leaves result untouched if a and b differ in shape. */
 bool matrix_add(const Matrix *a, const Matrix *b, Matrix *result);
 
+bool matrix_subtract(const Matrix *a, const Matrix *b, Matrix *result);
+
 #endif
