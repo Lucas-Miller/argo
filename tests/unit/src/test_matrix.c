@@ -97,3 +97,100 @@ ZTEST(matrix, test_successful_init_zeros_data)
 	zassert_true(succeeded, "2x3 should be a valid matrix size.");
 	zassert_false(non_zero_found, "Matrix data was not zerod out.");
 }
+
+static void fill_matrix(Matrix *m, size_t rows, size_t cols, const float *values)
+{
+	zassert_true(matrix_init(m, rows, cols), "%zux%zu is not a valid test matrix size", rows,
+		     cols);
+	memcpy(m->data, values, rows * cols * sizeof(float));
+}
+
+static void assert_matrix_equals(const Matrix *actual, size_t rows, size_t cols,
+				 const float *expected)
+{
+	zassert_equal(actual->rows, rows, "expected %zu rows, got %zu", rows, actual->rows);
+	zassert_equal(actual->cols, cols, "expected %zu cols, got %zu", cols, actual->cols);
+
+	for (size_t i = 0; i < rows * cols; ++i) {
+		zassert_equal(actual->data[i], expected[i], "wrong value at index %zu", i);
+	}
+}
+
+ZTEST(matrix, test_add_sums_each_element)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	const float values_one[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	const float values_two[] = {10.0f, 20.0f, 30.0f, 40.0f, 50.0f, 60.0f};
+
+	fill_matrix(&m_one, 2, 3, values_one);
+	fill_matrix(&m_two, 2, 3, values_two);
+
+	bool succeeded = matrix_add(&m_one, &m_two, &m_result);
+
+	zassert_true(succeeded, "matrix_add failed.");
+
+	const float expected[] = {11.0f, 22.0f, 33.0f, 44.0f, 55.0f, 66.0f};
+
+	assert_matrix_equals(&m_result, 2, 3, expected);
+}
+
+ZTEST(matrix, test_add_rejects_mismatched_rows)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	matrix_init(&m_one, 2, 2);
+	matrix_init(&m_two, 3, 2);
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	Matrix before = m_result;
+
+	bool succeeded = matrix_add(&m_one, &m_two, &m_result);
+
+	zassert_false(succeeded, "should reject mismatched rows.");
+	zassert_mem_equal(&m_result, &before, sizeof(before), "result should be untouched");
+}
+
+ZTEST(matrix, test_add_rejects_mismatched_cols)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	matrix_init(&m_one, 2, 2);
+	matrix_init(&m_two, 2, 3);
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	Matrix before = m_result;
+
+	bool succeeded = matrix_add(&m_one, &m_two, &m_result);
+
+	zassert_false(succeeded, "should reject mismatched cols.");
+	zassert_mem_equal(&m_result, &before, sizeof(before), "result should be untouched");
+}
+
+ZTEST(matrix, test_add_allows_result_to_be_an_input)
+{
+	Matrix m_one;
+	Matrix m_two;
+
+	const float values_one[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	const float values_two[] = {10.0f, 20.0f, 30.0f, 40.0f, 50.0f, 60.0f};
+
+	fill_matrix(&m_one, 2, 3, values_one);
+	fill_matrix(&m_two, 2, 3, values_two);
+
+	bool succeeded = matrix_add(&m_one, &m_two, &m_one);
+
+	zassert_true(succeeded, "matrix_add failed.");
+
+	const float expected[] = {11.0f, 22.0f, 33.0f, 44.0f, 55.0f, 66.0f};
+
+	assert_matrix_equals(&m_one, 2, 3, expected);
+}
