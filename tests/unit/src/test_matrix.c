@@ -474,3 +474,101 @@ ZTEST(matrix, test_multiply_allows_result_to_be_an_input)
 
 	assert_matrix_equals(&m_one, 2, 2, expected);
 }
+
+// Division leaves tiny rounding errors so assert_matrix_equals will be too strict
+// so we use assert_matrix_near instead
+static void assert_matrix_near(const Matrix *actual, size_t rows, size_t cols,
+			       const float *expected)
+{
+	zassert_equal(actual->rows, rows, "expected %zu rows, got %zu", rows, actual->rows);
+	zassert_equal(actual->cols, cols, "expected %zu cols, got %zu", cols, actual->cols);
+
+	for (size_t i = 0; i < rows * cols; ++i) {
+		zassert_within(actual->data[i], expected[i], 1e-4f, "wrong value at index %zu", i);
+	}
+}
+
+ZTEST(matrix, test_inverse_of_known_matrix)
+{
+	Matrix m_one;
+	Matrix m_result;
+
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	const float values[] = {2.0f, 1.0f, 5.0f, 3.0f};
+
+	fill_matrix(&m_one, 2, 2, values);
+
+	bool succeeded = matrix_inverse(&m_one, &m_result);
+
+	zassert_true(succeeded, "inverse should succeed");
+
+	const float expected[] = {3.0f, -1.0f, -5.0f, 2.0f};
+
+	assert_matrix_near(&m_result, 2, 2, expected);
+}
+
+ZTEST(matrix, test_inverse_handles_zero_pivot)
+{
+	Matrix m;
+	Matrix m_result;
+
+	const float values[] = {0.0f, 1.0f, 1.0f, 0.0f};
+
+	fill_matrix(&m, 2, 2, values);
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	bool succeeded = matrix_inverse(&m, &m_result);
+
+	zassert_true(succeeded, "inverse should succeed");
+	assert_matrix_near(&m_result, 2, 2, values);
+}
+
+ZTEST(matrix, test_inverse_rejects_singular_matrix)
+{
+	Matrix m;
+	Matrix m_result;
+
+	const float values[] = {1.0f, 2.0f, 2.0f, 4.0f};
+
+	fill_matrix(&m, 2, 2, values);
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	Matrix before = m_result;
+
+	bool succeeded = matrix_inverse(&m, &m_result);
+
+	zassert_false(succeeded, "should reject a singular matrix");
+	zassert_mem_equal(&m_result, &before, sizeof(before), "result should be untouched");
+}
+
+ZTEST(matrix, test_inverse_rejects_non_square_matrix)
+{
+	Matrix m;
+	Matrix m_result;
+
+	matrix_init(&m, 2, 3);
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	Matrix before = m_result;
+
+	bool succeeded = matrix_inverse(&m, &m_result);
+
+	zassert_false(succeeded, "should reject a non-square matrix");
+	zassert_mem_equal(&m_result, &before, sizeof(before), "result should be untouched");
+}
+
+ZTEST(matrix, test_inverse_allows_result_to_be_the_input)
+{
+	Matrix m;
+
+	const float values[] = {2.0f, 1.0f, 5.0f, 3.0f};
+	const float expected[] = {3.0f, -1.0f, -5.0f, 2.0f};
+
+	fill_matrix(&m, 2, 2, values);
+
+	bool succeeded = matrix_inverse(&m, &m);
+
+	zassert_true(succeeded, "inverse should succeed");
+	assert_matrix_near(&m, 2, 2, expected);
+}

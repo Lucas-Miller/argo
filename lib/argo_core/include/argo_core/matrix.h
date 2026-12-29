@@ -33,4 +33,6 @@ bool matrix_init_identity(Matrix *m, size_t size);
 
 bool matrix_multiply(const Matrix *a, const Matrix *b, Matrix *result);
 
+bool matrix_inverse(const Matrix *a, Matrix *result);
+
 #endif
