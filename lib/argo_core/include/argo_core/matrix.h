@@ -31,4 +31,6 @@ bool matrix_transpose(const Matrix *m, Matrix *result);
 
 bool matrix_init_identity(Matrix *m, size_t size);
 
+bool matrix_multiply(const Matrix *a, const Matrix *b, Matrix *result);
+
 #endif

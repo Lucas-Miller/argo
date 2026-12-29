@@ -113,3 +113,39 @@ bool matrix_init_identity(Matrix *m, size_t size)
 
 	return true;
 }
+
+static bool can_multiply(const Matrix *a, const Matrix *b)
+{
+	return a->cols == b->rows;
+}
+
+bool matrix_multiply(const Matrix *a, const Matrix *b, Matrix *result)
+{
+	if (!can_multiply(a, b)) {
+		return false;
+	}
+
+	Matrix local;
+
+	bool init_successful = matrix_init(&local, a->rows, b->cols);
+
+	if (!init_successful) {
+		return false;
+	}
+
+	for (size_t row = 0; row < local.rows; ++row) {
+		for (size_t col = 0; col < local.cols; ++col) {
+			float sum = 0.0f;
+
+			for (size_t k = 0; k < a->cols; ++k) {
+				sum += matrix_get(a, row, k) * matrix_get(b, k, col);
+			}
+
+			matrix_set(&local, row, col, sum);
+		}
+	}
+
+	*result = local;
+
+	return true;
+}

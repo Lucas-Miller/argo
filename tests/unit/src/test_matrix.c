@@ -387,3 +387,90 @@ ZTEST(matrix, test_init_identity_rejects_invalid_size)
 
 	zassert_false(succeeded, "identity init with size MATRIX_MAX_DIM + 1 should fail");
 }
+
+ZTEST(matrix, test_multiply_computes_row_by_column_sums)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	const float values_one[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	const float values_two[] = {7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f};
+
+	fill_matrix(&m_one, 2, 3, values_one);
+	fill_matrix(&m_two, 3, 2, values_two);
+
+	bool succeeded = matrix_multiply(&m_one, &m_two, &m_result);
+
+	zassert_true(succeeded, "matrix_multiply failed.");
+
+	const float expected[] = {58.0f, 64.0f, 139.0f, 154.0f};
+
+	assert_matrix_equals(&m_result, 2, 2, expected);
+}
+
+ZTEST(matrix, test_multiply_rejects_incompatible_shapes)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	const float values_one[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+	const float values_two[] = {7.0f, 8.0f, 9.0f, 10.0f, 11.0f, 12.0f};
+
+	fill_matrix(&m_one, 2, 3, values_one);
+	fill_matrix(&m_two, 2, 3, values_two);
+
+	Matrix before = m_result;
+
+	bool succeeded = matrix_multiply(&m_one, &m_two, &m_result);
+
+	zassert_false(succeeded, "matrix_multiply should fail due to mismatched dimensions.");
+
+	zassert_mem_equal(&m_result, &before, sizeof(before), "result should be untouched");
+}
+
+ZTEST(matrix, test_multiply_by_identity_returns_original)
+{
+	Matrix m_one;
+	Matrix m_two;
+	Matrix m_result;
+
+	memset(&m_result, 0xFF, sizeof(m_result));
+
+	const float values[] = {1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f};
+
+	fill_matrix(&m_one, 2, 3, values);
+
+	bool identity_created = matrix_init_identity(&m_two, 3);
+	zassert_true(identity_created, "matrix_init_identity failed.");
+
+	bool succeeded = matrix_multiply(&m_one, &m_two, &m_result);
+	zassert_true(succeeded, "matrix_multiply failed.");
+
+	assert_matrix_equals(&m_result, 2, 3, values);
+}
+
+ZTEST(matrix, test_multiply_allows_result_to_be_an_input)
+{
+	Matrix m_one;
+	Matrix m_two;
+
+	const float values_one[] = {1.0f, 2.0f, 3.0f, 4.0f};
+	const float values_two[] = {5.0f, 6.0f, 7.0f, 8.0f};
+
+	fill_matrix(&m_one, 2, 2, values_one);
+	fill_matrix(&m_two, 2, 2, values_two);
+
+	bool succeeded = matrix_multiply(&m_one, &m_two, &m_one);
+
+	zassert_true(succeeded, "matrix_multiply failed.");
+
+	const float expected[] = {19.0f, 22.0f, 43.0f, 50.0f};
+
+	assert_matrix_equals(&m_one, 2, 2, expected);
+}
